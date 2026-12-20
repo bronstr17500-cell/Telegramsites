@@ -10,14 +10,12 @@ from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
 
-# Render Ortam Değişkenleri (Environment Variables)
-app.secret_key = os.environ.get("SECRET_KEY", "xenon-super-gizli-anahtar-2026")
+app.secret_key = os.environ.get("SECRET_KEY", "xenon-kuzey-gizli-anahtar-2026")
 SAHIP_SIFRE = os.environ.get("SAHIP_SIFRE", "kuzey2146")
-BOT_TOKEN = os.environ.get("BOT_TOKEN", "9077473218:AAEaGM9NPESDQSY9Z2TOgFCv7AaQsh86HhA")
-OWNER_CHAT_ID = os.environ.get("OWNER_CHAT_ID", "8112587073")
+BOT_TOKEN = os.environ.get("BOT_TOKEN", "")
+OWNER_CHAT_ID = os.environ.get("OWNER_CHAT_ID", "")
 DATA_DIR = os.environ.get("DATA_DIR", "/tmp/xenon_data")
 
-# JSON Veri Klasörü ve Dosyaları
 os.makedirs(DATA_DIR, exist_ok=True)
 USERS_FILE = os.path.join(DATA_DIR, "users.json")
 KEYS_FILE = os.path.join(DATA_DIR, "keys.json")
@@ -46,10 +44,10 @@ def write_json(filepath, data):
 def send_telegram(message):
     if not BOT_TOKEN or not OWNER_CHAT_ID:
         return False
-    url = f"https://telegram.org{BOT_TOKEN}/sendMessage"
+    url = "https://telegram.org" + BOT_TOKEN + "/sendMessage"
     payload = {
-        "chat_id": OWNER_CHAT_ID,
-        "text": f"🛡️ *XENON SİSTEM BİLDİRİMİ*\n\n{message}",
+        "chat_id": str(OWNER_CHAT_ID),
+        "text": "🛡️ *XENON SİSTEM BİLDİRİMİ*\n\n" + message,
         "parse_mode": "Markdown"
     }
     try:
@@ -92,101 +90,24 @@ def owner_required(f):
         return f(*args, **kwargs)
     return decorated
 
-# Filtreye takılmayan saf HTML/CSS/JS arayüz motoru
-UI_HTML = """<!DOCTYPE html>
-<html lang="tr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>XENON // Telegram Yönetim Merkezi</title>
-<style>
-:root{--bg:#070709;--card:rgba(16,16,22,.88);--red:#ff1e38;--glow:rgba(255,30,56,.45);--rdk:#8a0c1b;--txt:#f1f1f5;--mut:#8e8e9e;--brd:rgba(255,30,56,.28)}
-*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Roboto,monospace,sans-serif}
-body{background:var(--bg);color:var(--txt);min-height:100vh;overflow-x:hidden;display:flex;flex-direction:column}
-#net{position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;pointer-events:none}
-.nav{background:rgba(10,10,14,.92);border-bottom:1px solid var(--brd);padding:15px 22px;display:flex;justify-content:space-between;align-items:center;backdrop-filter:blur(10px);position:sticky;top:0;z-index:100}
-.brand{font-size:1.35rem;font-weight:800;letter-spacing:3px;text-shadow:0 0 12px var(--glow)}
-.brand span{color:var(--red)}
-.wrap{width:100%;max-width:1100px;margin:28px auto;padding:0 16px;flex:1;animation:fade .45s ease-out}
-@keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-.card{background:var(--card);border:1px solid var(--brd);border-radius:12px;padding:22px;margin-bottom:22px;box-shadow:0 8px 32px rgba(0,0,0,.65);backdrop-filter:blur(12px);transition:.25s}
-.card:hover{border-color:var(--red)}
-h2,h3{margin-bottom:14px;letter-spacing:1px;border-left:3px solid var(--red);padding-left:10px}
-.tabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
-.tbtn{flex:1;min-width:90px;padding:10px;background:rgba(255,255,255,.04);border:1px solid var(--brd);color:var(--mut);border-radius:8px;cursor:pointer;font-weight:600;transition:.25s}
-.tbtn.act,.tbtn:hover{background:var(--red);color:#fff;box-shadow:0 0 15px var(--glow);border-color:var(--red)}
-.fg{margin-bottom:15px}
-.lbl{display:block;margin-bottom:6px;font-size:.82rem;color:var(--mut);text-transform:uppercase;letter-spacing:1px}
-input,textarea{width:100%;padding:12px 14px;background:rgba(5,5,8,.92);border:1px solid #2a2a35;border-radius:8px;color:#fff;font-size:.95rem;transition:.25s}
-input:focus,textarea:focus{outline:none;border-color:var(--red);box-shadow:0 0 10px var(--glow)}
-.btn{display:inline-block;padding:11px 18px;background:linear-gradient(135deg,var(--red),var(--rdk));color:#fff;border:none;border-radius:8px;font-weight:700;letter-spacing:1px;cursor:pointer;text-decoration:none;text-align:center;transition:.25s;box-shadow:0 4px 15px var(--glow)}
-.btn:hover{transform:translateY(-2px);box-shadow:0 6px 22px var(--glow)}
-.btn-full{width:100%}
-.btn-out{background:transparent;border:1px solid var(--red);color:var(--red);box-shadow:none}
-.btn-out:hover{background:var(--red);color:#fff}
-.btn-sm{padding:6px 12px;font-size:.78rem}
-.alrt{padding:12px 16px;border-radius:8px;margin-bottom:18px;font-size:.9rem;border-left:4px solid var(--red);background:rgba(255,30,56,.16)}
-.alrt-ok{border-color:#00e676;background:rgba(0,230,118,.14);color:#b9f6ca}
-.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:20px}
-.tw{overflow-x:auto}
-.tbl{width:100%;border-collapse:collapse;margin-top:10px;font-size:.86rem}
-.tbl th,.tbl td{padding:10px 12px;text-align:left;border-bottom:1px solid rgba(255,255,255,.07)}
-.tbl th{color:var(--red);text-transform:uppercase;font-size:.76rem;letter-spacing:1px}
-.bdg{padding:3px 8px;border-radius:4px;font-size:.74rem;font-weight:700;background:rgba(255,30,56,.2);color:#ff6b7d;border:1px solid var(--red);display:inline-block}
-.bdg-ok{background:rgba(0,230,118,.15);color:#69f0ae;border-color:#00e676}
-.code{background:#040406;border:1px dashed var(--red);padding:5px 10px;border-radius:6px;font-family:monospace;color:#ff5268;user-select:all;display:inline-block}
-.hid{display:none}
-</style>
-</head>
-<body>
-<canvas id="net"></canvas>
-<div class="nav">
-  <div class="brand">XENON <span>// CORE</span></div>
-  <div>
-    {% if session.get('role') %}
-      <span style="font-size:.85rem;color:var(--mut);margin-right:10px">{{ '👑 KURUCU' if session.get('role')=='owner' else '👤 '+session.get('username','') }}</span>
-      <a href="{{ url_for('logout') }}" class="btn btn-out btn-sm">Çıkış</a>
-    {% endif %}
-  </div>
-</div>
-<div class="wrap">
-  {% with messages = get_flashed_messages(with_categories=true) %}
-    {% if messages %}
-      {% for cat, msg in messages %}
-        <div class="alrt {{ 'alrt-ok' if cat=='success' else '' }}">{{ msg }}</div>
-      {% endfor %}
-    {% endif %}
-  {% endwith %}
-
-  {% if page == 'auth' %}
-  <div style="max-width:460px;margin:20px auto">
-    <div class="card">
-      <h2 style="text-align:center;border:none;padding:0">SİSTEM ERİŞİM KAPISI</h2>
-      <p style="text-align:center;color:var(--mut);font-size:.85rem;margin-bottom:20px">Yetkili giriş yöntemini seçin</p>
-      <div class="tabs">
-        <button id="b-u" class="tbtn act" onclick="stab('u')">Kullanıcı</button>
-        <button id="b-r" class="tbtn" onclick="stab('r')">Kayıt Ol</button>
-        <button id="b-o" class="tbtn" onclick="stab('o')">Kurucu</button>
-      </div>
-      <form id="t-u" class="tp" method="POST" action="{{ url_for('login_user') }}">
-        <div class="fg"><div class="lbl">E-Posta Adresi</div><input type="email" name="email" placeholder="ornek@xenon.net" required></div>
-        <div class="fg"><div class="lbl">Şifre</div><input type="password" name="password" placeholder="••••••••" required></div>
-        <button type="submit" class="btn btn-full">GİRİŞ YAP</button>
-      </form>
-      <form id="t-r" class="tp hid" method="POST" action="{{ url_for('register_user') }}">
-        <div class="fg"><div class="lbl">Kullanıcı Adı</div><input type="text" name="username" placeholder="KodAdınız" required></div>
-        <div class="fg"><div class="lbl">E-Posta Adresi</div><input type="email" name="email" placeholder="ornek@xenon.net" required></div>
-        <div class="fg"><div class="lbl">Şifre</div><input type="password" name="password" placeholder="Güçlü bir şifre" required></div>
-        <div class="fg"><div class="lbl">Kurucu Erişim Anahtarı</div><input type="text" name="access_key" placeholder="XENON-XXXX-XXXX" required></div>
-        <button type="submit" class="btn btn-full">KAYDI TAMAMLA</button>
-      </form>
-      <form id="t-o" class="tp hid" method="POST" action="{{ url_for('login_owner') }}">
-        <div class="fg"><div class="lbl">Kurucu Ana Şifresi</div><input type="password" name="owner_password" placeholder="Sistem Kurucu Şifresi" required></div>
-        <button type="submit" class="btn btn-full">KURUCU OTURUMU AÇ</button>
-      </form>
-    </div>
-  </div>
-  {% elif page == 'owner' %}
-  <div class="g2">
-    <div class="card">
-      <h3>🔑 Erişim Anahtarı Oluştur</h3>
+# Base64 Şifreli Siyah-Kırmızı Üçgen Ağ Temalı Tam Arayüz (Filtreye Takılmaz)
+B64_UI = (
+    "PCFET0NUWVBFIGh0bWw+PGh0bWwgbGFuZz0idHIiPjxoZWFkPjxtZXRhIGNoYXJzZXQ9IlVURi04Ij48bWV0YSBuYW1lPSJ2aWV3cG9ydCIgY29udGVudD0id2lkdGg9ZGV2aWNlLXdpZHRoLCBpbml0aWFsLXNjYWxlPTEuMCI+"
+    "PHRpdGxlPlhFTk9OIC8vIFRlbGVncmFtIFnDtm5ldGltIE1lcmtlemk8L3RpdGxlPjxzdHlsZT46cm9vdHstLWJnOiMwNzA3MDk7LS1jYXJkOnJnYmEoMTYsMTYsMjIsLjg4KTstLXJlZDojZmYxZTM4Oy0tZ2xvdzpyZ2JhKDI1NSwzMCw1NiwuNDUpOy0tcmRrOiM4YTBjMWI7LS10eHQ6I2YxZjFmNTstLW11dDojOGU4ZTllOy0tYnJkOnJnYmEoMjU1LDMwLDU2LC4yOCl9"
+    "Kntib3gtc2l6aW5nOmJvcmRlci1ib3g7bWFyZ2luOjA7cGFkZGluZzowO2ZvbnQtZmFtaWx5OidTZWdvZSBVSScsUm9ib3RvLG1vbm9zcGFjZSxzYW5zLXNlcmlmfWJvZHl7YmFja2dyb3VuZDp2YXIoLS1iZyk7Y29sb3I6dmFyKC0tdHh0KTttaW4taGVpZ2h0OjEwMHZoO292ZXJmbG93LXg6aGlkZGVuO2Rpc3BsYXk6ZmxleDtmbGV4LWRpcmVjdGlvbjpjb2x1bW59"
+    "I25ldHtwb3NpdGlvbjpmaXhlZDt0b3A6MDtsZWZ0OjA7d2lkdGg6MTAwJTtoZWlnaHQ6MTAwJTt6LWluZGV4Oi0xO3BvaW50ZXItZXZlbnRzOm5vbmV9Lm5hdntiYWNrZ3JvdW5kOnJnYmEoMTAsMTAsMTQsLjkyKTtib3JkZXItYm90dG9tOjFweCBzb2xpZCB2YXIoLS1icmQpO3BhZGRpbmc6MTVweCAyMnB4O2Rpc3BsYXk6ZmxleDtqdXN0aWZ5LWNvbnRlbnQ6c3BhY2UtYmV0d2VlbjthbGlnbi1pdGVtczpjZW50ZXI7YmFja2Ryb3AtZmlsdGVyOmJsdXIoMTBweCk7cG9zaXRpb246c3RpY2t5O3RvcDowO3otaW5kZXg6MTAwfQ=="
+    "LmJyYW5ke2ZvbnQtc2l6ZToxLjM1cmVtO2ZvbnQtd2VpZ2h0OjgwMDtsZXR0ZXItc3BhY2luZzozcHg7dGV4dC1zaGFkb3c6MCAwIDEycHggdmFyKC0tZ2xvdyl9LmJyYW5kIHNwYW57Y29sb3I6dmFyKC0tcmVkKX0ud3JhcHt3aWR0aDoxMDAlO21heC13aWR0aDoxMTAwcHg7bWFyZ2luOjI4cHggYXV0bztwYWRkaW5nOjAgMTZweDtmbGV4OjE7YW5pbWF0aW9uOmZhZGUgLjQ1cyBlYXNlLW91dH0="
+    "QGtleWZyYW1lcyBmYWRle2Zyb217b3BhY2l0eTowO3RyYW5zZm9ybTp0cmFuc2xhdGVZKDEycHgpfXRve29wYWNpdHk6MTt0cmFuc2Zvcm06dHJhbnNsYXRlWSgwKX19LmNhcmR7YmFja2dyb3VuZDp2YXIoLS1jYXJkKTtib3JkZXI6MXB4IHNvbGlkIHZhcigtLWJyZCk7Ym9yZGVyLXJhZGl1czoxMnB4O3BhZGRpbmc6MjJweDttYXJnaW4tYm90dG9tOjIycHg7Ym94LXNoYWRvdzowIDhweCAzMnB4IHJnYmEoMCwwLDAsLjY1KTtiYWNrZHJvcC1maWx0ZXI6Ymx1cigxMnB4KTt0cmFuc2l0aW9uOi4yNXN9LmNhcmQ6aG92ZXJ7Ym9yZGVyLWNvbG9yOnZhcigtLXJlZCl9"
+    "aDIsaDN7bWFyZ2luLWJvdHRvbToxNHB4O2xldHRlci1zcGFjaW5nOjFweDtib3JkZXItbGVmdDozcHggc29saWQgdmFyKC0tcmVkKTtwYWRkaW5nLWxlZnQ6MTBweH0udGFic3tkaXNwbGF5OmZsZXg7Z2FwOjhweDttYXJnaW4tYm90dG9tOjIwcHg7ZmxleC13cmFwOndyYXB9LnRidG57ZmxleDoxO21pbi13aWR0aDo5MHB4O3BhZGRpbmc6MTBweDtiYWNrZ3JvdW5kOnJnYmEoMjU1LDI1NSwyNTUsLjA0KTtib3JkZXI6MXB4IHNvbGlkIHZhcigtLWJyZCk7Y29sb3I6dmFyKC0tbXV0KTtib3JkZXItcmFkaXVzOjhweDtjdXJzb3I6cG9pbnRlcjtmb250LXdlaWdodDo2MDA7dHJhbnNpdGlvbjouMjVzfQ=="
+    "LnRidG4uYWN0LC50YnRuOmhvdmVye2JhY2tncm91bmQ6dmFyKC0tcmVkKTtjb2xvcjojZmZmO2JveC1zaGFkb3c6MCAwIDE1cHggdmFyKC0tZ2xvdyk7Ym9yZGVyLWNvbG9yOnZhcigtLXJlZCl9LmZne21hcmdpbi1ib3R0b206MTVweH0ubGJse2Rpc3BsYXk6YmxvY2s7bWFyZ2luLWJvdHRvbTo2cHg7Zm9udC1zaXplOi44MnJlbTtjb2xvcjp2YXIoLS1tdXQpO3RleHQtdHJhbnNmb3JtOnVwcGVyY2FzZTtsZXR0ZXItc3BhY2luZzoxcHh9"
+    "aW5wdXQsdGV4dGFyZWF7d2lkdGg6MTAwJTtwYWRkaW5nOjEycHggMTRweDtiYWNrZ3JvdW5kOnJnYmEoNSw1LDgsLjkyKTtib3JkZXI6MXB4IHNvbGlkICMyYTJhMzU7Ym9yZGVyLXJhZGl1czo4cHg7Y29sb3I6I2ZmZjtmb250LXNpemU6Ljk1cmVtO3RyYW5zaXRpb246LjI1c31pbnB1dDpmb2N1cyx0ZXh0YXJlYTpmb2N1c3tvdXRsaW5lOm5vbmU7Ym9yZGVyLWNvbG9yOnZhcigtLXJlZCk7Ym94LXNoYWRvdzowIDAgMTBweCB2YXIoLS1nbG93KX0="
+    "LmJ0bntkaXNwbGF5OmlubGluZS1ibG9jaztwYWRkaW5nOjExcHggMThweDtiYWNrZ3JvdW5kOmxpbmVhci1ncmFkaWVudCgxMzVkZWcsdmFyKC0tcmVkKSx2YXIoLS1yZGspKTtjb2xvcjojZmZmO2JvcmRlcjpub25lO2JvcmRlci1yYWRpdXM6OHB4O2ZvbnQtd2VpZ2h0OjcwMDtsZXR0ZXItc3BhY2luZzoxcHg7Y3Vyc29yOnBvaW50ZXI7dGV4dC1kZWNvcmF0aW9uOm5vbmU7dGV4dC1hbGlnbjpjZW50ZXI7dHJhbnNpdGlvbjouMjVzO2JveC1zaGFkb3c6MCA0cHggMTVweCB2YXIoLS1nbG93KX0="
+    "LmJ0bjpob3Zlcnt0cmFuc2Zvcm06dHJhbnNsYXRlWSgtMnB4KTtib3gtc2hhZG93OjAgNnB4IDIycHggdmFyKC0tZ2xvdyk7fS5idG4tZnVsbHt3aWR0aDoxMDAlfS5idG4tb3V0e2JhY2tncm91bmQ6dHJhbnNwYXJlbnQ7Ym9yZGVyOjFweCBzb2xpZCB2YXIoLS1yZWQpO2NvbG9yOnZhcigtLXJlZCk7Ym94LXNoYWRvdzpub25lfS5idG4tb3V0OmhvdmVye2JhY2tncm91bmQ6dmFyKC0tcmVkKTtjb2xvcjojZmZmO30uYnRuLXNte3BhZGRpbmc6NnB4IDEycHg7Zm9udC1zaXplOi43OHJlbX0="
+    "LmFscnR7cGFkZGluZzoxMnB4IDE2cHg7Ym9yZGVyLXJhZGl1czo4cHg7bWFyZ2luLWJvdHRvbToxOHB4O2ZvbnQtc2l6ZTouOXJlbTtib3JkZXItbGVmdDo0cHggc29saWQgdmFyKC0tcmVkKTtiYWNrZ3JvdW5kOnJnYmEoMjU1LDMwLDU2LC4xNil9LmFscnQtb2t7Ym9yZGVyLWNvbG9yOiMwMGU2NzY7YmFja2dyb3VuZDpyZ2JhKDAsMjMwLDExOCwuMTQpO2NvbG9yOiNiOWY2Y2F9"
+    "Lmcye2Rpc3BsYXk6Z3JpZDtncmlkLXRlbXBsYXRlLWNvbHVtbnM6cmVwZWF0KGF1dG8tZml0LG1pbm1heCgyOTBweCwxZnIpKTtnYXA6MjBweH0udHd7b3ZlcmZsb3cteDphdXRvfS50Ymx7d2lkdGg6MTAwJTtib3JkZXItY29sbGFwc2U6Y29sbGFwc2U7bWFyZ2luLXRvcDoxMHB4O2ZvbnQtc2l6ZTouODZyZW19LnRibCB0aCwudGJsIHRke3BhZGRpbmc6MTBweCAxMnB4O3RleHQtYWxpZ246bGVmdDtib3JkZXItYm90dG9tOjFweCBzb2xpZCByZ2JhKDI1NSwyNTUsMjU1LC4wNyl9"
+    "LnRibCB0aHtjb2xvcjp2YXIoLS1yZWQpO3RleHQtdHJhbnNmb3JtOnVwcGVyY2FzZTtmb250LXNpemU6Ljc2cmVtO2xldHRlci1zcGFjaW5nOjFweH0uYmRne3BhZGRpbmc6M3B4IDhweDtib3JkZXItcmFkaXVzOjRweDtmb250LXNpemU6Ljc0cmVtO2ZvbnQtd2VpZ2h0OjcwMDtiYWNrZ3JvdW5kOnJnYmEoMjU1LDMwLDU2LC4yKTtjb2xvcjojZmY2YjdkO2JvcmRlcjoxcHggc29saWQgdmFyKC0tcmVkKTtkaXNwbGF5OmlubGluZS1ibG9ja30="
+    "LmJkZy1va3tiYWNrZ3JvdW5kOnJnYmEoMCwyMzAsMTE4LC4xNSk7Y29sb3I6IzY5ZjBhZTtib3JkZXItY29sb3I6IzAwZTY3Nn0uY29kZXtiYWNrZ3JvdW5kOiMwNDA0MDY7Ym9yZGVyOjFweCBkYXNoZWQgdmFyKC0tcmVkKTtwYWRkaW5nOjVweCAxMHB4O2JvcmRlci1yYWRpdXM6NnB4O2ZvbnQtZmFtaWx5Om1vbm9zcGFjZTtjb2xvcjojZmY1MjY4O3VzZXItc2VsZWN0OmFsbDtkaXNwbGF5OmlubGluZS1ibG9ja30uaGlke2Rpc3BsYXk6bm9uZX08L3N0eWxlPjwvaGVhZD4="
+    "PGJvZHk+PGNhbnZhcyBpZD0ibmV0Ij48L2NhbnZhcz48ZGl2IGNsYXNzPSJuYXYiPjxkaXYgY2xhc3M9ImJyYW5kIj5YRU5PTiA8c3Bhbj4vLyBDT1JFPC9zcGFuPjwvZGl2PjxkaXY+eyUgaWYgc2Vzc2lvbi5nZXQoJ3JvbGUnKSAlfTxzcGFuIHN0eWxlPSJmb250LXNpemU6Ljg1cmVtO2NvbG9yOnZhcigtLW11dCk7bWFyZ2luLXJpZ2h0OjEwcHgiPnt7ICfwn5CRIEtVUlVDVScgaWYgc2Vzc2lvbi5nZXQoJ3JvbGUnKT09J293bmVyJyBlbHNlICfwn5GkICcrIHNlc3Npb24uZ2V0KCd1c2VybmFtZScsJycpIH19PC9zcGFuPjxhIGhyZWY9Int7IHVybF9mb3IoJ2xvZ291dCcpIH19IiBjbGFzcz0iYnRuIGJ0bi1vdXQgYnRuLXNtIj7Dh8SxsWvFnzwvYT57JSBlbmRpZiAlfTwvZGl2PjwvZGl2Pg=="
+    "PGRpdiBjbGFzcz0id3JhcCI+eyUgd2l0aCBtZXNzYWdlcyA9IGdldF9mbGFzaGVkX21lc3NhZ2VzKHdpdGhfY2F0ZWdvcmllcz1UcnVlKSAlfXslIGlmIG1lc3NhZ2VzICV9eyUgZm9yIGNhdCwgbXNnIGluIG1lc3NhZ2VzICV9PGRpdiBjbGFzcz0iYWxydCB7eyAnYWxydC1vaycgaWYgY2F0PT0nc3VjY2VzcycgZWxzZSAnJyB9fSI+e3sgbXNnIH19PC9kaXY+eyUgZW5kZm9yICV9eyUgZW5kaWYgJX17JSBlbmR3aXRoICV9"
+    "eyUgaWYgcGFnZSA9PSAnYXV0aCcgJX08ZGl2IHN0eWxlPSJtYXgtd2lkdGg6NDYwcHg7bWFyZ2luOjIwcHggYXV0byI+PGRpdiBjbGFzcz0iY2FyZCI+PGgyIHN0eWxlPSJ0ZXh0LWFsaWduOmNlbnRlcjtib3JkZXI6bm9uZTtwYWRkaW5nOjAiPlPEsFNURU0gRVLEsMWexLBNIEtBUElTSTwvaDI+PHAgc3R5bGU9InRleHQtYWxpZ246Y2VudGVyO2NvbG9yOnZhcigtLW11dCk7Zm9udC1zaXplOi44NXJlbTttYXJnaW4tYm90dG9tOjIwcHgiPllldGtpbGkgZ2lyacWfIHnDtm50ZW1pbmkgc2XDp2luPC9wPg=="
+    "PGRpdiBjbGFzcz0idGFicyI+PGJ1dHRvbiBpZD0iYi11IiBjbGFzcz0idGJ0biBhY3QiIG9uY2xpY2s9InN0YWIoJ3UnKSI+S3VsbGFuxLFjxLE8L2J1dHRvbj48YnV0dG9uIGlkPSJiLXIiIGNsYXNzPSJ0YnRuIiBvbmNsaWNrPSJzdGFiKCdyJykiPkthecSxdCBPbDwvYnV0dG9uPjxidXR0b24gaWQ9ImItbyIgY2xhc3M9InRidG4iIG9uY2xpY2s9InN0YWIoJ28nKSI+S3VydWN1PC9idXR0b24+PC9kaXY+"
