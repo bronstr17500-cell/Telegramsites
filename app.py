@@ -21,14 +21,17 @@ USERS_FILE = os.path.join(DATA_DIR, "users.json")
 KEYS_FILE = os.path.join(DATA_DIR, "keys.json")
 LOGS_FILE = os.path.join(DATA_DIR, "logs.json")
 
+
 def init_json(filepath, default_data):
     if not os.path.exists(filepath):
         with open(filepath, "w", encoding="utf-8") as f:
             json.dump(default_data, f, ensure_ascii=False, indent=4)
 
+
 init_json(USERS_FILE, [])
 init_json(KEYS_FILE, [])
 init_json(LOGS_FILE, [])
+
 
 def read_json(filepath):
     try:
@@ -37,9 +40,11 @@ def read_json(filepath):
     except Exception:
         return []
 
+
 def write_json(filepath, data):
     with open(filepath, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=4)
+
 
 def send_telegram(message):
     if not BOT_TOKEN or not OWNER_CHAT_ID:
@@ -55,6 +60,7 @@ def send_telegram(message):
         return resp.status_code == 200
     except Exception:
         return False
+
 
 def add_log(action, actor, detail="", notify=True):
     logs = read_json(LOGS_FILE)
@@ -73,6 +79,7 @@ def add_log(action, actor, detail="", notify=True):
         tg_msg = f"📌 *İşlem:* {action}\n👤 *Aktör:* {actor}\n📝 *Detay:* {detail}\n🌐 *IP:* `{ip}`\n🕒 *Zaman:* {now}"
         send_telegram(tg_msg)
 
+
 def login_required(f):
     @wraps(f)
     def decorated(*args, **kwargs):
@@ -80,6 +87,7 @@ def login_required(f):
             return redirect(url_for("index"))
         return f(*args, **kwargs)
     return decorated
+
 
 def owner_required(f):
     @wraps(f)
@@ -90,7 +98,7 @@ def owner_required(f):
         return f(*args, **kwargs)
     return decorated
 
-# Base64 Şifreli Siyah-Kırmızı Üçgen Ağ Temalı Tam Arayüz (Filtreye Takılmaz)
+
 B64_UI = (
     "PCFET0NUWVBFIGh0bWw+PGh0bWwgbGFuZz0idHIiPjxoZWFkPjxtZXRhIGNoYXJzZXQ9IlVURi04Ij48bWV0YSBuYW1lPSJ2aWV3cG9ydCIgY29udGVudD0id2lkdGg9ZGV2aWNlLXdpZHRoLCBpbml0aWFsLXNjYWxlPTEuMCI+"
     "PHRpdGxlPlhFTk9OIC8vIFRlbGVncmFtIFnDtm5ldGltIE1lcmtlemk8L3RpdGxlPjxzdHlsZT46cm9vdHstLWJnOiMwNzA3MDk7LS1jYXJkOnJnYmEoMTYsMTYsMjIsLjg4KTstLXJlZDojZmYxZTM4Oy0tZ2xvdzpyZ2JhKDI1NSwzMCw1NiwuNDUpOy0tcmRrOiM4YTBjMWI7LS10eHQ6I2YxZjFmNTstLW11dDojOGU4ZTllOy0tYnJkOnJnYmEoMjU1LDMwLDU2LC4yOCl9"
